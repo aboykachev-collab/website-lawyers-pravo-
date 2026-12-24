@@ -22,6 +22,7 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
+from qrencoder import QRCode, QRErrorCorrectLevel
 
 
 ROOT = Path(__file__).resolve().parent
@@ -94,6 +95,9 @@ def initialize():
             );
             CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL);
         """)
+        db.execute("BEGIN IMMEDIATE")
+        if "method" not in {column["name"] for column in db.execute("PRAGMA table_info(orders)")}:
+            db.execute("ALTER TABLE orders ADD COLUMN method TEXT NOT NULL DEFAULT 'card'")
         if not db.execute("SELECT 1 FROM settings").fetchone():
             seed = json.loads((ROOT / "seed.json").read_text(encoding="utf-8-sig"))
             db.execute("INSERT OR IGNORE INTO settings VALUES(1,?)", (encode(seed),))
@@ -156,12 +160,20 @@ def order_row(db, order_id):
 def summary(row, private=False):
     item = {"id": row["id"], "serviceName": row["service_name"], "amount": row["amount"],
             "mode": row["mode"], "status": row["status"], "confirmationUrl": row["confirmation_url"]}
+    item["method"] = row["method"]
     if private:
         item.update(email=row["email"], createdAt=row["created_at"])
+    elif row["method"] == "sbp" and row["mode"] == "demo" and row["status"] == "pending":
+        qr = QRCode(None, QRErrorCorrectLevel.M)
+        qr.addData(f"DEMO SBP / ORDER {row['id'].upper()} / {row['amount']} RUB / NO PAYMENT")
+        qr.make()
+        item["qr"] = qr.modules
     return item
 
 
 def new_order(data):
+    method = data.get("method", "card")
+    require(method == "card" or (MODE == "demo" and method == "sbp"), "Способ оплаты недоступен.")
     email = line(data.get("email"), 254)
     require(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email), "Введите корректную почту.")
     request_id = line(data.get("requestId"), 36)
@@ -172,7 +184,8 @@ def new_order(data):
     with database(True) as db:
         row = db.execute("SELECT * FROM orders WHERE request_id=?", (request_id,)).fetchone()
         if row:
-            require(row["service_id"] == data.get("serviceId") and row["email"] == email,
+            require(row["service_id"] == data.get("serviceId") and row["email"] == email
+                    and row["method"] == method and row["mode"] == MODE,
                     "Этот запрос уже относится к другому заказу.", 409)
         else:
             service = next((s for s in catalog(db)["services"] if s["id"] == data.get("serviceId")), None)
@@ -189,8 +202,8 @@ def new_order(data):
                     {"description": service["name"], "quantity": "1.00", "amount": price_obj,
                      "vat_code": int(VAT), "payment_mode": "full_prepayment", "payment_subject": "service"}]}
             db.execute("""INSERT INTO orders(id,request_id,service_id,service_name,amount,email,mode,
-                       status,created_at,payload) VALUES(?,?,?,?,?,?,?,'pending',?,?)""",
-                       (order_id, request_id, service["id"], service["name"], price, email, MODE,
+                       method,status,created_at,payload) VALUES(?,?,?,?,?,?,?,?,'pending',?,?)""",
+                       (order_id, request_id, service["id"], service["name"], price, email, MODE, method,
                         datetime.now(timezone.utc).isoformat(), encode(payload) if MODE == "yookassa" else None))
             row = order_row(db, order_id)
     return reconcile(row)
