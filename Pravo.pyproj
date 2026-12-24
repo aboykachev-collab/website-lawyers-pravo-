@@ -12,6 +12,8 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="server.py" />
+    <Compile Include="qrencoder.py" />
+    <Content Include="QR-LICENSE.txt" />
     <Content Include="seed.json" />
     <Content Include="static\*.*" />
     <Content Include="README.md" />
