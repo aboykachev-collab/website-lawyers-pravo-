@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Управление сайтом · Бюро права</title>
+  <link rel="stylesheet" href="/admin.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="mast"><div class="wrap bar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">§</span><span id="brand">Бюро права</span></a>
+    <nav aria-label="Основная навигация"><a href="/">На сайт</a><button type="button" id="logout" hidden>Выйти</button></nav>
+  </div></header>
+  <main class="wrap">
+    <p id="loading" role="status">Загрузка панели…</p>
+    <section id="login" class="login" hidden>
+      <div class="eyebrow">Управление сайтом</div>
+      <h1>Вход в кабинет</h1>
+      <p class="muted">Введите пароль администратора, чтобы изменить витрину или посмотреть оплаты.</p>
+      <form id="loginForm">
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary" type="submit">Войти</button>
+        <p id="loginNote" class="message" role="status"></p>
+      </form>
+    </section>
+    <div id="panel" hidden>
+      <div class="pagehead"><div class="eyebrow">Кабинет администратора</div><h1>Управление сайтом</h1></div>
+      <nav class="switcher" aria-label="Разделы кабинета">
+        <button type="button" id="catalogTab" aria-controls="catalog" aria-current="page">Витрина</button>
+        <button type="button" id="ordersTab" aria-controls="history">Транзакции</button>
+      </nav>
+      <p id="notice" class="message" role="status"></p>
+      <form id="catalog" novalidate>
+        <section class="block"><div class="sectionhead"><h2>Название сайта</h2></div>
+          <label for="siteTitle">Заголовок на витрине</label><input id="siteTitle" required maxlength="80">
+        </section>
+        <section class="block"><div class="sectionhead"><h2>Цены на услуги</h2><span class="muted">В рублях</span></div><div id="prices"></div></section>
+        <section class="block"><div class="sectionhead"><h2>Новости</h2><button type="button" id="add" class="secondary">Добавить новость</button></div><div id="news"></div></section>
+        <div class="savebar"><span id="editState" class="muted"></span><button type="submit" class="primary" id="save">Сохранить изменения</button></div>
+      </form>
+      <section id="history" class="block" hidden>
+        <div class="sectionhead"><h2>История транзакций</h2><button type="button" class="secondary" id="refresh">Обновить</button></div>
+        <div class="scroll"><table><caption class="sr">Заказы юридических услуг</caption>
+          <thead><tr><th>Дата и время</th><th>Услуга и заказ</th><th>Клиент</th><th>Сумма</th><th>Статус</th></tr></thead><tbody id="orders"></tbody>
+        </table></div><p id="empty" class="empty">Оплат пока нет. Оформленные на сайте заказы появятся здесь.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#152b37">
+  <title>Бюро права — юридические услуги</title>
+  <link rel="stylesheet" href="/static/site.css">
+  <script defer src="/static/site.js"></script>
+</head>
+<body>
+  <header class="mast wrap">
+    <a class="brand" href="/" aria-label="На главную"><span class="mark" aria-hidden="true">§</span><span data-brand>Бюро права</span></a>
+    <nav aria-label="Основная навигация"><a href="#services">Услуги</a><a href="#news">Новости права</a></nav>
+    <a class="admin-link" href="/admin">Админ-панель</a>
+  </header>
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><i></i> Юридические услуги онлайн</p>
+        <h1>Право на<br><em>вашей стороне.</em></h1>
+        <p class="intro">Консультации, документы и защита ваших интересов. Выберите услугу и оформите заказ онлайн.</p>
+        <a class="button light" href="#services">Выбрать услугу</a>
+      </div>
+      <img id="portico" src="/static/column.jpg" alt="" fetchpriority="high">
+    </section>
+    <section id="services" class="section wrap">
+      <div class="section-heading"><div><p class="eyebrow"><i></i> Направления практики</p><h2>Наши услуги</h2></div>
+      <p>Выберите направление, чтобы узнать<br class="wide"> подробности и оформить заказ.</p></div>
+      <div id="catalog-status" role="status"></div><div class="cards" id="cards"></div>
+    </section>
+    <section id="news" class="section news wrap">
+      <div class="section-heading"><div><p class="eyebrow"><i></i> Законодательство РФ</p><h2>Новости права</h2></div></div>
+      <div id="articles"></div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="/"><span class="mark" aria-hidden="true">§</span><span data-brand>Бюро права</span></a><a href="/admin">Админ-панель</a></footer>
+  <dialog id="checkout" aria-labelledby="dialog-title"><button type="button" class="close" aria-label="Закрыть">×</button><div id="dialog-body"></div></dialog>
+</body></html>
